@@ -49,7 +49,7 @@ public class GUI {
         buttons.add(clearButton);
         buttons.add(operationsLabel);
         pane.add(buttons, BorderLayout.SOUTH);
-        
+
         renderOperations();
 
         frame.pack();
@@ -63,8 +63,21 @@ public class GUI {
                 for (int c = 0; c < 9; c++) {
                     String text = board[r][c].getText().trim();
                     if (!text.isEmpty()) {
-                        int digit = Integer.parseInt(text);
-                        solver.set(r, c, digit);
+                        try {
+                            int digit = Integer.parseInt(text);
+                            if (digit == 0) {
+                                throw new IllegalArgumentException("Invalid digit");
+                            }
+                            solver.set(r, c, digit);
+                        } catch (Exception e) {
+                            // show invalid
+                            JOptionPane.showMessageDialog(
+                                    null,
+                                    "Invalid input in cell (" + (r + 1) + ", " + (c + 1) + ")",
+                                    "Error",
+                                    JOptionPane.ERROR_MESSAGE);
+                            throw e;
+                        }
                     }
                 }
             }
@@ -72,11 +85,10 @@ public class GUI {
             if (!result) {
                 // show invalid
                 JOptionPane.showMessageDialog(
-                    null, 
-                    "No valid solution to sudoku", 
-                    "Error", 
-                    JOptionPane.ERROR_MESSAGE
-                );
+                        null,
+                        "No valid solution to sudoku",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
                 throw new Error("No valid solution");
             }
 
