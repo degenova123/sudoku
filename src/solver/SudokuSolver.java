@@ -75,4 +75,8 @@ public interface SudokuSolver {
 	 * @return a matix with all digits in the sudoku grid
 	 */
 	int[][] getGrid();
+
+	// methods for operations tracking
+	int getOperations();
+	void resetOperations();
 }

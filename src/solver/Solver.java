@@ -9,7 +9,7 @@ public class Solver implements SudokuSolver{
 
     private void checkBounds(int row, int col) {
         if (row < 0 || row > 8 || col < 0 || col > 8) {
-            throw new IndexOutOfBoundsException("ogiltiga position");
+            throw new IndexOutOfBoundsException("invalid position");
         }
     }
 
@@ -41,6 +41,7 @@ public class Solver implements SudokuSolver{
     @Override
     public void clearAll() {
         grid = new int[9][9];
+        resetOperations();
     }
 
     @Override
@@ -161,5 +162,9 @@ public class Solver implements SudokuSolver{
 
     public int getOperations() {
         return operations;
-    } 
+    }
+
+    public void resetOperations() {
+        operations = 0;
+    }
 }
