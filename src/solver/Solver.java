@@ -2,6 +2,7 @@ package solver;
 
 public class Solver implements SudokuSolver{
     private int[][] grid = new int[9][9];
+    private int operations = 0;
 
     public Solver() {
     }
@@ -12,14 +13,18 @@ public class Solver implements SudokuSolver{
         }
     }
 
+    private void checkDigit(int digit) {
+        if (digit < 0 || digit > 9) {
+            throw new IllegalArgumentException("invalid digit");
+        }
+    }
+
     @Override
     public void set(int row, int col, int digit) {
         checkBounds(row, col);
-        if (digit < 0 || digit > 9) {
-            throw new IllegalArgumentException("ogiltig siffra");
-        }
+        checkDigit(digit);
         grid[row][col] = digit;
-        }
+    }
 
     @Override
     public int get(int row, int col) {
@@ -41,10 +46,12 @@ public class Solver implements SudokuSolver{
     @Override
     public boolean isValid(int row, int col) {
         checkBounds(row, col);
+        // get digit in cell
         int digit = grid [row][col];
         if (digit == 0) {
             return true;
         }
+        // check entire column and row for conflict
         for (int i = 0; i < 9; i++) {
             if (i != row && grid[i][col] == digit) {
                 return false;
@@ -53,8 +60,12 @@ public class Solver implements SudokuSolver{
                 return false;
             }
         }
+        // get first cell in sub-grid for row and column
+        // doing int division gives us the floor-rounded value
         int boxRow = (row/3)*3;
         int boxCol = (col/3)*3;
+
+        // check for conflict in sub-grid
         for (int r = boxRow; r < boxRow + 3; r++) {
             for (int c = boxCol; c < boxCol + 3; c++) {
                 if((r != row || c != col) && grid[r][c] == digit) {
@@ -67,6 +78,7 @@ public class Solver implements SudokuSolver{
 
     @Override
     public boolean isAllValid() {
+        // iterate over each cell in puzzle and verify
         for (int r = 0; r < 9; r++) {
             for (int c = 0; c < 9; c++) {
                 if(!isValid(r,c)) {
@@ -80,16 +92,19 @@ public class Solver implements SudokuSolver{
     @Override
     public void setGrid(int[][] m) {
         if (m == null || m.length != 9) {
-            throw new IllegalArgumentException("setGrid, ogiltig kolumn");
+            throw new IllegalArgumentException(
+                "setGrid, invalid column configuration"
+            );
         }
+
         for (int r = 0; r < 9; r++) {
             if (m[r] == null || m[r].length != 9) {
-                throw new IllegalArgumentException("setGrid, ogiltig rad");
+                throw new IllegalArgumentException(
+                    "setGrid, invalid row configuration"
+                );
             }
             for (int c = 0; c < 9; c++) {
-                if (m[r][c] < 0 || m[r][c] > 9) {
-                    throw new IllegalArgumentException("setGrid, ogiltig siffra");
-                }
+                checkDigit(m[r][c]);
             }
         }
         for (int r = 0; r < 9; r++) {
@@ -98,9 +113,11 @@ public class Solver implements SudokuSolver{
             }
         }
     }
+
     @Override
     public int[][] getGrid() {
-        int [][] matrix = new int[9][9];
+        // collect grid and return
+        int[][] matrix = new int[9][9];
         for (int r = 0; r < 9; r++) {
             for (int c = 0; c < 9; c++) {
                 matrix[r][c] = grid[r][c];
@@ -114,31 +131,35 @@ public class Solver implements SudokuSolver{
         if (!isAllValid()) {
             return false;
         }
-        return solve(0,0);
+        return solveCell(0,0);
     }
 
-    private boolean solve(int row, int col) {
-        //alla rader ok
+    private boolean solveCell(int row, int col) {
+        operations++;
+        // all rows OK
         if (row == 9) {
             return true;
         }
-        //alla rutor i en rad ok
+        // all rows in column OK
         if (col == 9) {
-            return solve(row + 1, 0);
+            return solveCell(row + 1, 0);
         }
-        //finns redan siffara, hoppa över
+        // cell already filled, skip
         if (grid[row][col] != 0) {
-            return solve(row, col + 1);
+            return solveCell(row, col + 1);
         }
-        //tom ruta, testar lösning
+        // cell empty, brute force
         for (int digit = 1; digit <= 9; digit++) {
             grid[row][col] = digit;
-            if (isValid(row, col) && solve(row, col + 1)){
+            if (isValid(row, col) && solveCell(row, col + 1)){
                 return true;
             }
         }
-        grid[row][col] = 0; //backtrack
+        grid[row][col] = 0; // backtrack
         return false;
     }
 
+    public int getOperations() {
+        return operations;
+    } 
 }
